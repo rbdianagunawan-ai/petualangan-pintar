@@ -50,6 +50,33 @@
           <input id="studentName" type="text" maxlength="40" autocomplete="given-name" placeholder="Contoh: Budi atau Siti" />
         </div>
 
+        <section class="progress-card" aria-labelledby="progressTitle">
+          <div class="progress-card-heading">
+            <div>
+              <p class="eyebrow">JEJAK BELAJARMU</p>
+              <h2 id="progressTitle">Rapor Mini</h2>
+            </div>
+            <span class="progress-trophy" aria-hidden="true">🏅</span>
+          </div>
+          <div id="progressSummary" class="progress-summary" aria-label="Ringkasan rapor"></div>
+          <div class="progress-filter">
+            <label for="progressGradeFilter">Lihat rapor kelas</label>
+            <select id="progressGradeFilter">
+              <option value="all">Semua kelas</option>
+              <option value="1">Kelas 1</option>
+              <option value="2">Kelas 2</option>
+              <option value="3">Kelas 3</option>
+              <option value="4">Kelas 4</option>
+              <option value="5">Kelas 5</option>
+              <option value="6">Kelas 6</option>
+            </select>
+          </div>
+          <div id="progressRecords" class="progress-records" role="list" aria-live="polite"></div>
+          <p id="progressStatus" class="progress-status" role="status" aria-live="polite">
+            Hasil kuis yang selesai disimpan di browser ini saja, tanpa menyimpan namamu.
+          </p>
+        </section>
+
         <div class="choice-section">
           <h2><span>1</span> Pilih Kelasmu</h2>
           <div id="gradeGrid" class="grade-grid" role="radiogroup" aria-label="Pilih kelas"></div>

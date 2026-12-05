@@ -867,6 +867,11 @@ const startButton = document.getElementById("startButton");
 const homeScreen = document.getElementById("homeScreen");
 const quizScreen = document.getElementById("quizScreen");
 const resultScreen = document.getElementById("resultScreen");
+const progressSummary = document.getElementById("progressSummary");
+const progressGradeFilter = document.getElementById("progressGradeFilter");
+const progressRecordsContainer = document.getElementById("progressRecords");
+const progressStatus = document.getElementById("progressStatus");
+const progressStorageKey = "petualangan-pintar-progress-v1";
 
 let selectedGrade = null;
 let selectedSubject = null;
@@ -881,6 +886,8 @@ let audioContext = null;
 let musicTimer = null;
 let musicStep = 0;
 let activeQuestionSpeech = null;
+let progressStorageAvailable = true;
+let progressRecordsData = loadProgressData();
 const questionSpeechSupported = "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
 
 const soundPatterns = {
@@ -957,6 +964,172 @@ function selectSubject(subject, button) {
 
 function updateStartButton() {
   startButton.disabled = !(selectedGrade && selectedSubject);
+}
+
+function loadProgressData() {
+  let serialized;
+  try {
+    serialized = window.localStorage.getItem(progressStorageKey);
+  } catch (error) {
+    progressStorageAvailable = false;
+    console.error("Rapor Mini tidak dapat membaca penyimpanan browser.", error);
+    progressStatus.textContent = "Penyimpanan browser tidak tersedia. Rapor hanya tampil selama halaman ini terbuka.";
+    return {};
+  }
+
+  if (!serialized) return {};
+
+  let savedData;
+  try {
+    savedData = JSON.parse(serialized);
+  } catch (error) {
+    progressStorageAvailable = false;
+    console.error("Data Rapor Mini tidak dapat dibaca.", error);
+    progressStatus.textContent = "Data Rapor Mini tidak dapat dibaca. Data tersimpan tidak diubah.";
+    return {};
+  }
+
+  const records = savedData?.records;
+  const validShape = savedData?.version === 1
+    && records
+    && typeof records === "object"
+    && !Array.isArray(records);
+  const validRecords = validShape && Object.entries(records).every(([key, record]) => {
+    const [grade, subjectId, extraPart] = key.split(":");
+    const updatedAt = Date.parse(record?.updatedAt);
+    return extraPart === undefined
+      && /^[1-6]$/.test(grade)
+      && subjects.some((subject) => subject.id === subjectId)
+      && Number.isInteger(record?.attempts)
+      && record.attempts > 0
+      && Number.isInteger(record?.bestScore)
+      && record.bestScore >= 0
+      && record.bestScore <= 100
+      && Number.isInteger(record?.lastScore)
+      && record.lastScore >= 0
+      && record.lastScore <= record.bestScore
+      && typeof record.updatedAt === "string"
+      && Number.isFinite(updatedAt);
+  });
+
+  if (!validRecords) {
+    progressStorageAvailable = false;
+    const error = new Error("Rapor Mini has an unsupported data format.");
+    console.error("Data Rapor Mini tidak sesuai format.", error);
+    progressStatus.textContent = "Format data Rapor Mini tidak dikenali. Data tersimpan tidak diubah.";
+    return {};
+  }
+
+  return records;
+}
+
+function renderProgressReport() {
+  const records = Object.entries(progressRecordsData).map(([key, record]) => {
+    const [grade, subjectId] = key.split(":");
+    const subject = subjects.find((item) => item.id === subjectId);
+    return { grade: Number(grade), subject, ...record };
+  });
+  const selectedGradeFilter = progressGradeFilter.value;
+  const visibleRecords = records
+    .filter((record) => selectedGradeFilter === "all" || record.grade === Number(selectedGradeFilter))
+    .sort((left, right) => Date.parse(right.updatedAt) - Date.parse(left.updatedAt));
+  const totalAttempts = visibleRecords.reduce((total, record) => total + record.attempts, 0);
+  const highestScore = visibleRecords.length
+    ? Math.max(...visibleRecords.map((record) => record.bestScore))
+    : null;
+
+  progressSummary.replaceChildren();
+  [
+    { label: "Kuis selesai", value: totalAttempts },
+    { label: "Mapel dicoba", value: visibleRecords.length },
+    { label: "Skor terbaik", value: highestScore === null ? "—" : `${highestScore}%` }
+  ].forEach(({ label, value }) => {
+    const stat = document.createElement("div");
+    stat.className = "progress-stat";
+    const statValue = document.createElement("strong");
+    statValue.textContent = value;
+    const statLabel = document.createElement("span");
+    statLabel.textContent = label;
+    stat.append(statValue, statLabel);
+    progressSummary.appendChild(stat);
+  });
+
+  progressRecordsContainer.replaceChildren();
+  if (!visibleRecords.length) {
+    const emptyState = document.createElement("p");
+    emptyState.className = "progress-empty";
+    emptyState.textContent = records.length
+      ? "Belum ada hasil kuis untuk kelas ini."
+      : "Selesaikan kuis pertamamu untuk mengisi rapor mini!";
+    progressRecordsContainer.appendChild(emptyState);
+    return;
+  }
+
+  visibleRecords.forEach((record) => {
+    const card = document.createElement("article");
+    card.className = "progress-record";
+    card.setAttribute("role", "listitem");
+
+    const heading = document.createElement("div");
+    heading.className = "progress-record-heading";
+    const title = document.createElement("strong");
+    title.textContent = `${record.subject.name} · Kelas ${record.grade}`;
+    const bestScore = document.createElement("span");
+    bestScore.className = "progress-best-score";
+    bestScore.textContent = `${record.bestScore}% terbaik`;
+    heading.append(title, bestScore);
+
+    const details = document.createElement("p");
+    details.textContent = `Percobaan: ${record.attempts} · Nilai terakhir: ${record.lastScore}% · ${new Date(record.updatedAt).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" })}`;
+
+    const meter = document.createElement("div");
+    meter.className = "progress-meter";
+    meter.setAttribute("role", "progressbar");
+    meter.setAttribute("aria-label", `Skor terbaik ${record.subject.name}, kelas ${record.grade}`);
+    meter.setAttribute("aria-valuemin", "0");
+    meter.setAttribute("aria-valuemax", "100");
+    meter.setAttribute("aria-valuenow", String(record.bestScore));
+    const meterFill = document.createElement("span");
+    meterFill.style.width = `${record.bestScore}%`;
+    meter.appendChild(meterFill);
+
+    card.append(heading, details, meter);
+    progressRecordsContainer.appendChild(card);
+  });
+}
+
+function saveCompletedQuiz(percentage) {
+  const key = `${selectedGrade}:${selectedSubject}`;
+  const previous = progressRecordsData[key] || {
+    attempts: 0,
+    bestScore: 0,
+    lastScore: 0,
+    updatedAt: ""
+  };
+  const nextRecords = {
+    ...progressRecordsData,
+    [key]: {
+      attempts: previous.attempts + 1,
+      bestScore: Math.max(previous.bestScore, percentage),
+      lastScore: percentage,
+      updatedAt: new Date().toISOString()
+    }
+  };
+  progressRecordsData = nextRecords;
+
+  if (progressStorageAvailable) {
+    try {
+      window.localStorage.setItem(progressStorageKey, JSON.stringify({ version: 1, records: progressRecordsData }));
+      progressStatus.textContent = "Rapor tersimpan otomatis di browser ini dan tidak disinkronkan ke perangkat lain.";
+    } catch (error) {
+      progressStorageAvailable = false;
+      console.error("Rapor Mini tidak dapat disimpan di browser.", error);
+      progressStatus.textContent = "Kuis selesai, tetapi rapor gagal disimpan di browser ini.";
+    }
+  } else {
+    progressStatus.textContent = "Rapor hanya tersedia selama halaman ini terbuka karena penyimpanan browser tidak tersedia.";
+  }
+  renderProgressReport();
 }
 
 function showScreen(screen) {
@@ -1579,6 +1752,7 @@ function showResult() {
   playSound(score === questions.length ? "perfect" : "result");
   showScreen(resultScreen);
   const percentage = Math.round((score / questions.length) * 100);
+  saveCompletedQuiz(percentage);
   const studentName = document.getElementById("studentName").value.trim();
   document.getElementById("scoreValue").textContent = score;
   document.getElementById("totalValue").textContent = questions.length;
@@ -1823,3 +1997,5 @@ document.getElementById("backButton").addEventListener("click", () => showScreen
 document.getElementById("homeButton").addEventListener("click", () => showScreen(homeScreen));
 document.getElementById("continueButton").addEventListener("click", continueQuiz);
 document.getElementById("reviewButton").addEventListener("click", toggleReview);
+progressGradeFilter.addEventListener("change", renderProgressReport);
+renderProgressReport();
