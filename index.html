@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#6c63ff" />
+    <title>Petualangan Pintar - Kuis SD</title>
+    <link rel="icon" type="image/svg+xml" href="assets/favicon/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <section id="homeScreen" class="screen active" aria-label="Beranda">
+        <header class="hero">
+          <div class="brand">
+            <span class="brand-icon" aria-hidden="true">★</span>
+            <span>Petualangan Pintar</span>
+          </div>
+          <div class="mascot" aria-hidden="true">
+            <span class="mascot-face">
+              <span class="eye left"></span>
+              <span class="eye right"></span>
+              <span class="smile"></span>
+            </span>
+          </div>
+        </header>
+
+        <div class="welcome-card">
+          <div class="welcome-stickers" aria-hidden="true"><span>🌈</span><span>✨</span><span>🚀</span></div>
+          <p class="eyebrow">MISI HARI INI</p>
+          <h1>Hai, Juara Cilik!</h1>
+          <p>Pilih kelas dan pelajaranmu. Yuk, kumpulkan bintang sambil belajar!</p>
+        </div>
+
+        <div class="welcome-perks" aria-label="Belajar seru bersama Petualangan Pintar">
+          <span>🧠 Asah otak</span>
+          <span>⭐ Raih nilai</span>
+          <span>🏆 Jadi juara</span>
+          <button class="sound-toggle sound-pill" type="button" aria-pressed="true">
+            <span class="sound-icon" aria-hidden="true">🔊</span>
+            <span class="sound-label">Suara &amp; musik aktif</span>
+          </button>
+        </div>
+
+        <div class="name-field">
+          <label for="studentName">Namamu <span>(opsional)</span></label>
+          <input id="studentName" type="text" maxlength="40" autocomplete="given-name" placeholder="Contoh: Budi atau Siti" />
+        </div>
+
+        <div class="choice-section">
+          <h2><span>1</span> Pilih Kelasmu</h2>
+          <div id="gradeGrid" class="grade-grid" role="radiogroup" aria-label="Pilih kelas"></div>
+        </div>
+
+        <div class="choice-section">
+          <h2><span>2</span> Pilih Mata Pelajaran</h2>
+          <div id="subjectGrid" class="subject-grid" role="radiogroup" aria-label="Pilih mata pelajaran"></div>
+        </div>
+
+        <div class="choice-section">
+          <h2><span>3</span> Pilih Cara Bermain</h2>
+          <div id="modeGrid" class="mode-grid" role="radiogroup" aria-label="Pilih cara bermain">
+            <button class="mode-button selected" type="button" role="radio" aria-checked="true" data-mode="learn">
+              <span class="mode-icon" aria-hidden="true">📚</span>
+              <strong>Mode Belajar</strong>
+              <small>Langsung lihat jawaban dan pembahasan.</small>
+            </button>
+            <button class="mode-button" type="button" role="radio" aria-checked="false" data-mode="challenge">
+              <span class="mode-icon" aria-hidden="true">🧩</span>
+              <strong>Mode Tantangan</strong>
+              <small>Uji kemampuan, ulasan dibuka di akhir.</small>
+            </button>
+          </div>
+        </div>
+
+        <button id="startButton" class="start-button" type="button" disabled>
+          Mulai Kuis <span aria-hidden="true">➜</span>
+        </button>
+      </section>
+
+      <section id="quizScreen" class="screen" aria-label="Pertanyaan kuis">
+        <header class="quiz-header">
+          <button id="backButton" class="icon-button" type="button" aria-label="Kembali">←</button>
+          <div class="quiz-title">
+            <strong id="quizSubject">Matematika</strong>
+            <span id="quizGrade">Kelas 1</span>
+            <small id="liveScoreDisplay">⭐ Skor: <b id="liveScore">0%</b></small>
+          </div>
+          <button class="sound-toggle sound-toggle-icon" type="button" aria-pressed="true" aria-label="Matikan suara">
+            <span class="sound-icon" aria-hidden="true">🔊</span>
+          </button>
+          <div id="questionCounter" class="question-counter">1/10</div>
+        </header>
+
+        <div class="progress-track" aria-label="Progres kuis">
+          <div id="progressBar" class="progress-bar"></div>
+        </div>
+
+        <article class="question-card">
+          <div id="questionBadge" class="question-badge">Pilihan Ganda</div>
+          <h2 id="questionText">Pertanyaan akan tampil di sini</h2>
+          <button id="readQuestionButton" class="read-question-button" type="button" aria-pressed="false">
+            <span aria-hidden="true">🔊</span>
+            <span id="readQuestionLabel">Dengarkan Soal &amp; Pilihan</span>
+          </button>
+          <p id="speechStatus" class="speech-status" role="status" aria-live="polite" hidden></p>
+          <div id="answersGrid" class="answers-grid"></div>
+          <div id="answerFeedback" class="answer-feedback" role="status" aria-live="polite" hidden>
+            <div class="feedback-heading">
+              <span id="feedbackIcon" aria-hidden="true"></span>
+              <strong id="feedbackTitle"></strong>
+            </div>
+            <p id="feedbackText"></p>
+            <button id="continueButton" class="continue-button" type="button">Lanjutkan <span aria-hidden="true">➜</span></button>
+          </div>
+        </article>
+      </section>
+
+      <section id="resultScreen" class="screen" aria-label="Hasil kuis">
+        <div class="confetti" aria-hidden="true">
+          <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+        </div>
+        <button class="sound-toggle sound-toggle-icon result-sound-toggle" type="button" aria-pressed="true" aria-label="Matikan suara">
+          <span class="sound-icon" aria-hidden="true">🔊</span>
+        </button>
+        <div class="result-mascot" aria-hidden="true">🏆</div>
+        <p class="eyebrow">HASIL MU</p>
+        <h1 id="resultTitle">Hebat sekali!</h1>
+        <p id="resultSubtitle" class="result-subtitle">Kamu telah menyelesaikan kuis!</p>
+        <div class="score-ring">
+          <div>
+            <strong id="scoreValue">8</strong>
+            <span>dari <b id="totalValue">10</b></span>
+          </div>
+        </div>
+        <div class="result-counts">
+          <span class="correct-count">✅ Benar: <b id="correctCount">0</b></span>
+          <span class="wrong-count">❌ Salah: <b id="wrongCount">0</b></span>
+        </div>
+        <p id="resultMessage" class="result-message">Pertahankan semangat belajarmu!</p>
+        <button id="retryButton" class="start-button" type="button">Main Lagi <span aria-hidden="true">↻</span></button>
+        <button id="reviewButton" class="review-button" type="button" aria-expanded="false">📋 Lihat Kunci & Jawabanmu</button>
+        <div id="reviewContainer" class="review-container" hidden></div>
+        <button id="homeButton" class="home-button" type="button">Pilih Kelas Lain</button>
+      </section>
+    </main>
+
+    <script src="script.js"></script>
+  </body>
+</html>

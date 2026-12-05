@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="background" x1="5" y1="4" x2="58" y2="62" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#8B7BFF" />
+      <stop offset="1" stop-color="#5145D8" />
+    </linearGradient>
+    <linearGradient id="page" x1="17" y1="27" x2="47" y2="49" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFDF8" />
+      <stop offset="1" stop-color="#FFE7A3" />
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="18" fill="url(#background)" />
+  <path d="M13 23.5c7.2-2.8 13.5-1.6 19 3.2v23c-5.5-4.8-11.8-6-19-3.2v-23Z" fill="url(#page)" stroke="#fff" stroke-linejoin="round" stroke-width="2.5" />
+  <path d="M51 23.5c-7.2-2.8-13.5-1.6-19 3.2v23c5.5-4.8 11.8-6 19-3.2v-23Z" fill="url(#page)" stroke="#fff" stroke-linejoin="round" stroke-width="2.5" />
+  <path d="M32 27v22" stroke="#7869E8" stroke-linecap="round" stroke-width="2.5" />
+  <path d="M18 31c3.5-.8 6.7-.4 9.5 1.2M18 37c3.5-.8 6.7-.4 9.5 1.2M46 31c-3.5-.8-6.7-.4-9.5 1.2M46 37c-3.5-.8-6.7-.4-9.5 1.2" fill="none" stroke="#C2B9FF" stroke-linecap="round" stroke-width="1.8" />
+  <path d="m44 8 2.4 4.9 5.4.8-3.9 3.8.9 5.4-4.8-2.5-4.8 2.5.9-5.4-3.9-3.8 5.4-.8L44 8Z" fill="#FFD84D" stroke="#FFF4C2" stroke-linejoin="round" stroke-width="1.5" />
+</svg>
