@@ -872,10 +872,19 @@ const progressGradeFilter = document.getElementById("progressGradeFilter");
 const progressRecordsContainer = document.getElementById("progressRecords");
 const progressStatus = document.getElementById("progressStatus");
 const progressStorageKey = "petualangan-pintar-progress-v1";
+const licensePanel = document.getElementById("licensePanel");
+const licenseTitle = document.getElementById("licenseTitle");
+const licenseContactLink = document.getElementById("licenseContactLink");
+const licenseCodeInput = document.getElementById("licenseCodeInput");
+const licenseStatus = document.getElementById("licenseStatus");
+const licenseStorageKey = "petualangan-pintar-unlocked-grades-v1";
+const simpleLicenseCode = "PETUALANGAN-7K4P-2026";
 
 let selectedGrade = null;
 let selectedSubject = null;
 let selectedMode = "learn";
+let pendingLicenseGrade = null;
+let unlockedGrades = loadUnlockedGrades();
 let currentQuestion = 0;
 let score = 0;
 let questions = [];
@@ -908,12 +917,20 @@ for (let grade = 1; grade <= 6; grade++) {
   const button = document.createElement("button");
   button.type = "button";
   button.className = "grade-button";
+  button.dataset.grade = String(grade);
   button.innerHTML = `<span class="grade-label">KELAS</span><strong>${grade}</strong>`;
   button.setAttribute("role", "radio");
   button.setAttribute("aria-label", `Kelas ${grade}`);
-  button.addEventListener("click", () => selectGrade(grade, button));
+  button.addEventListener("click", () => {
+    if (!isGradeUnlocked(grade)) {
+      openLicensePanel(grade);
+      return;
+    }
+    selectGrade(grade, button);
+  });
   gradeGrid.appendChild(button);
 }
+updateGradeAccessButtons();
 
 subjects.forEach((subject) => {
   const button = document.createElement("button");
@@ -964,6 +981,92 @@ function selectSubject(subject, button) {
 
 function updateStartButton() {
   startButton.disabled = !(selectedGrade && selectedSubject);
+}
+
+function loadUnlockedGrades() {
+  let serialized;
+  try {
+    serialized = window.localStorage.getItem(licenseStorageKey);
+  } catch (error) {
+    console.error("Status lisensi kelas tidak dapat dibaca dari browser.", error);
+    licenseStatus.textContent = "Penyimpanan browser tidak tersedia; status kelas terbuka tidak dapat disimpan.";
+    return [];
+  }
+
+  if (!serialized) return [];
+
+  try {
+    const savedGrades = JSON.parse(serialized);
+    if (Array.isArray(savedGrades) && savedGrades.every((grade) => Number.isInteger(grade) && grade >= 2 && grade <= 6)) {
+      return [...new Set(savedGrades)];
+    }
+    throw new Error("Saved grade license data has an unsupported format.");
+  } catch (error) {
+    console.error("Status lisensi kelas tersimpan tidak valid.", error);
+    licenseStatus.textContent = "Data lisensi tersimpan tidak dapat dibaca. Hubungi pengelola untuk bantuan.";
+    return [];
+  }
+}
+
+function isGradeUnlocked(grade) {
+  return grade === 1 || unlockedGrades.includes(grade);
+}
+
+function updateGradeAccessButtons() {
+  gradeGrid.querySelectorAll(".grade-button").forEach((button) => {
+    const grade = Number(button.dataset.grade);
+    const locked = !isGradeUnlocked(grade);
+    button.classList.toggle("is-locked", locked);
+    button.setAttribute("aria-label", locked ? `Kelas ${grade}, terkunci. Pilih untuk meminta lisensi` : `Kelas ${grade}`);
+    const lockIcon = button.querySelector(".grade-lock-icon");
+    if (locked && !lockIcon) {
+      const icon = document.createElement("span");
+      icon.className = "grade-lock-icon";
+      icon.setAttribute("aria-hidden", "true");
+      icon.textContent = "🔒";
+      button.appendChild(icon);
+    } else if (!locked && lockIcon) {
+      lockIcon.remove();
+    }
+  });
+}
+
+function openLicensePanel(grade) {
+  pendingLicenseGrade = grade;
+  licenseTitle.textContent = `Buka soal kelas ${grade}`;
+  licenseStatus.textContent = "";
+  licenseStatus.classList.remove("error", "success");
+  licenseCodeInput.value = "";
+  const message = encodeURIComponent(`Halo, saya ingin meminta lisensi untuk membuka soal kelas ${grade} pada Petualangan Pintar.`);
+  licenseContactLink.href = `https://wa.me/6281212782781?text=${message}`;
+  licensePanel.hidden = false;
+  licenseCodeInput.focus();
+}
+
+function activateClassLicense() {
+  if (!pendingLicenseGrade) return;
+  if (licenseCodeInput.value.trim().toUpperCase() !== simpleLicenseCode) {
+    licenseStatus.textContent = "Kode belum cocok. Periksa kembali atau hubungi pengelola melalui WhatsApp.";
+    licenseStatus.classList.add("error");
+    return;
+  }
+
+  const licensedGrades = [2, 3, 4, 5, 6];
+  try {
+    window.localStorage.setItem(licenseStorageKey, JSON.stringify(licensedGrades));
+  } catch (error) {
+    console.error("Lisensi berhasil diperiksa, tetapi statusnya gagal disimpan.", error);
+    licenseStatus.textContent = "Lisensi dikenali, tetapi browser gagal menyimpan akses. Periksa pengaturan penyimpanan browser.";
+    licenseStatus.classList.add("error");
+    return;
+  }
+
+  unlockedGrades = licensedGrades;
+  updateGradeAccessButtons();
+  const gradeToSelect = pendingLicenseGrade;
+  pendingLicenseGrade = null;
+  licensePanel.hidden = true;
+  selectGrade(gradeToSelect, gradeGrid.querySelector(`[data-grade="${gradeToSelect}"]`));
 }
 
 function loadProgressData() {
@@ -1998,4 +2101,12 @@ document.getElementById("homeButton").addEventListener("click", () => showScreen
 document.getElementById("continueButton").addEventListener("click", continueQuiz);
 document.getElementById("reviewButton").addEventListener("click", toggleReview);
 progressGradeFilter.addEventListener("change", renderProgressReport);
+document.getElementById("activateLicenseButton").addEventListener("click", activateClassLicense);
+licenseCodeInput.addEventListener("keydown", (event) => {
+  if (event.key === "Enter") activateClassLicense();
+});
+document.getElementById("closeLicensePanel").addEventListener("click", () => {
+  licensePanel.hidden = true;
+  pendingLicenseGrade = null;
+});
 renderProgressReport();

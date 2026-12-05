@@ -80,6 +80,26 @@
         <div class="choice-section">
           <h2><span>1</span> Pilih Kelasmu</h2>
           <div id="gradeGrid" class="grade-grid" role="radiogroup" aria-label="Pilih kelas"></div>
+          <section id="licensePanel" class="license-panel" aria-labelledby="licenseTitle" hidden>
+            <div class="license-panel-heading">
+              <div>
+                <p class="eyebrow">AKSES BERLISENSI</p>
+                <h3 id="licenseTitle">Buka soal kelas</h3>
+              </div>
+              <button id="closeLicensePanel" class="license-close" type="button" aria-label="Tutup panel lisensi">×</button>
+            </div>
+            <p class="license-description">Hubungi pengelola untuk meminta kode lisensi kelas 2–6.</p>
+            <a id="licenseContactLink" class="license-contact" href="https://wa.me/6281212782781" target="_blank" rel="noopener noreferrer">
+              💬 Minta kunci lewat WhatsApp
+            </a>
+            <label class="license-code-label" for="licenseCodeInput">Kode lisensi</label>
+            <div class="license-code-entry">
+              <input id="licenseCodeInput" type="text" autocomplete="off" autocapitalize="characters" placeholder="Masukkan kode dari pengelola" />
+              <button id="activateLicenseButton" type="button">Buka kelas</button>
+            </div>
+            <p id="licenseStatus" class="license-status" role="status" aria-live="polite"></p>
+            <p class="license-notice">Catatan: penguncian ini sederhana. Karena situs berjalan tanpa server, kode dapat ditemukan oleh orang yang memeriksa kode aplikasi.</p>
+          </section>
         </div>
 
         <div class="choice-section">
